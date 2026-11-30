@@ -1,9 +1,9 @@
 // Interface VidGrab : analyse du lien, téléchargement, historique.
 var P = {
-  x: { n: "X (Twitter)", re: /(^|\.)(twitter\.com|x\.com)$/, c: "#111" },
-  ig: { n: "Instagram", re: /(^|\.)instagram\.com$/, c: "#c13584" },
-  fb: { n: "Facebook", re: /(^|\.)(facebook\.com|fb\.watch)$/, c: "#1877f2" },
-  tt: { n: "TikTok", re: /(^|\.)tiktok\.com$/, c: "#0f9d9a" },
+  x: { n: "X (Twitter)", re: /(^|\.)(twitter\.com|x\.com)$/, c: "#111", logo: "assets/platform-x.svg" },
+  ig: { n: "Instagram", re: /(^|\.)instagram\.com$/, c: "#c13584", logo: "assets/platform-instagram.svg" },
+  fb: { n: "Facebook", re: /(^|\.)(facebook\.com|fb\.watch)$/, c: "#1877f2", logo: "assets/platform-facebook.svg" },
+  tt: { n: "TikTok", re: /(^|\.)tiktok\.com$/, c: "#0f9d9a", logo: "assets/platform-tiktok.svg" },
 };
 var A = ["320 kbps", "192 kbps", "128 kbps"];
 var $ = function (i) {
