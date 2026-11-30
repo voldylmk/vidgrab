@@ -12,7 +12,8 @@ var $ = function (i) {
 var cur = null,
   fmt = "v",
   hist = [],
-  busy = false;
+  busy = false,
+  downloadController = null;
 function detect(u) {
   try {
     var h = new URL(u).hostname.toLowerCase();
@@ -29,6 +30,7 @@ function chips(k) {
     s.className = "chip" + (i === k ? " on" : "");
     var icon = document.createElement("span");
     icon.className = "chip-icon";
+    icon.style.backgroundColor = P[i].c;
     var image = document.createElement("img");
     image.src = P[i].logo;
     image.alt = "";
@@ -77,8 +79,9 @@ function opts() {
     $("q").appendChild(o);
   });
 }
-function api(p) {
-  return fetch(API + p).catch(function () {
+function api(p, options) {
+  return fetch(API + p, options).catch(function (e) {
+    if (e.name === "AbortError") throw e;
     throw new Error("API injoignable. Vérifie que uvicorn tourne sur " + API);
   });
 }
@@ -167,14 +170,22 @@ function setF(f) {
   $("fa").className = f === "a" ? "on" : "";
   opts();
 }
+function cancelDownload() {
+  if (busy && downloadController) downloadController.abort();
+}
 function dl() {
   if (busy || !cur) return;
   busy = true;
-  $("dl").disabled = true;
+  downloadController = new AbortController();
+  $("dl").disabled = false;
+  $("dl").textContent = "Annuler";
+  $("dl").setAttribute("aria-label", "Annuler le téléchargement");
+  $("dl").classList.add("cancel-download");
   $("done").hidden = true;
   err("");
   $("bar").hidden = false;
-  $("fill").style.width = "5%";
+  $("fill").style.width = "0%";
+  $("progress-percent").textContent = "0%";
   var q = $("q").value,
     f = fmt === "v" ? "mp4" : "mp3",
     name = "video." + f;
@@ -185,6 +196,7 @@ function dl() {
       f +
       "&quality=" +
       encodeURIComponent(q),
+    { signal: downloadController.signal },
   )
     .then(function (r) {
       if (!r.ok) return fail(r);
@@ -205,7 +217,13 @@ function dl() {
           if (x.done) return new Blob(parts);
           parts.push(x.value);
           got += x.value.length;
-          if (tot) $("fill").style.width = Math.max(5, (got / tot) * 100) + "%";
+          if (tot) {
+            var percent = Math.min(99, Math.floor((got / tot) * 100));
+            $("fill").style.width = percent + "%";
+            $("progress-percent").textContent = percent + "%";
+          } else {
+            $("progress-percent").textContent = "…";
+          }
           return pump();
         });
       }
@@ -213,6 +231,7 @@ function dl() {
     })
     .then(function (b) {
       $("fill").style.width = "100%";
+      $("progress-percent").textContent = "100%";
       var a = document.createElement("a"),
         url = URL.createObjectURL(b);
       a.href = url;
@@ -236,12 +255,22 @@ function dl() {
       render();
     })
     .catch(function (e) {
-      err(e.message);
+      if (e.name === "AbortError") {
+        err("");
+        $("done").textContent = "Téléchargement annulé.";
+        $("done").hidden = false;
+      } else {
+        err(e.message);
+      }
       $("bar").hidden = true;
     })
     .then(function () {
       busy = false;
+      downloadController = null;
       $("dl").disabled = false;
+      $("dl").textContent = "Télécharger";
+      $("dl").setAttribute("aria-label", "Télécharger");
+      $("dl").classList.remove("cancel-download");
     });
 }
 function render() {
@@ -284,7 +313,10 @@ $("fv").onclick = function () {
 $("fa").onclick = function () {
   setF("a");
 };
-$("dl").onclick = dl;
+$("dl").onclick = function () {
+  if (busy) cancelDownload();
+  else dl();
+};
 $("url").addEventListener("keydown", function (e) {
   if (e.key === "Enter") analyse();
 });
