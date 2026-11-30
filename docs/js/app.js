@@ -1,9 +1,9 @@
 // Interface VidGrab : analyse du lien, téléchargement, historique.
 var P = {
-  x: { n: "X (Twitter)", re: /(^|\.)(twitter\.com|x\.com)$/, c: "#111" },
-  ig: { n: "Instagram", re: /(^|\.)instagram\.com$/, c: "#c13584" },
-  fb: { n: "Facebook", re: /(^|\.)(facebook\.com|fb\.watch)$/, c: "#1877f2" },
-  tt: { n: "TikTok", re: /(^|\.)tiktok\.com$/, c: "#0f9d9a" },
+  x: { n: "X (Twitter)", re: /(^|\.)(twitter\.com|x\.com)$/, c: "#111", logo: "assets/platform-x.svg" },
+  ig: { n: "Instagram", re: /(^|\.)instagram\.com$/, c: "#c13584", logo: "assets/platform-instagram.svg" },
+  fb: { n: "Facebook", re: /(^|\.)(facebook\.com|fb\.watch)$/, c: "#1877f2", logo: "assets/platform-facebook.svg" },
+  tt: { n: "TikTok", re: /(^|\.)tiktok\.com$/, c: "#0f9d9a", logo: "assets/platform-tiktok.svg" },
 };
 var A = ["320 kbps", "192 kbps", "128 kbps"];
 var $ = function (i) {
@@ -12,7 +12,8 @@ var $ = function (i) {
 var cur = null,
   fmt = "v",
   hist = [],
-  busy = false;
+  busy = false,
+  downloadController = null;
 function detect(u) {
   try {
     var h = new URL(u).hostname.toLowerCase();
@@ -22,40 +23,6 @@ function detect(u) {
   } catch (e) {}
   return null;
 }
-function platformIcon(key) {
-  var ns = "http://www.w3.org/2000/svg";
-  var svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  var bg = document.createElementNS(ns, "rect");
-  bg.setAttribute("x", "1"); bg.setAttribute("y", "1");
-  bg.setAttribute("width", "22"); bg.setAttribute("height", "22");
-  bg.setAttribute("rx", "7"); bg.setAttribute("fill", P[key].c);
-  svg.appendChild(bg);
-  if (key === "ig") {
-    var frame = document.createElementNS(ns, "rect");
-    frame.setAttribute("x", "5"); frame.setAttribute("y", "5");
-    frame.setAttribute("width", "14"); frame.setAttribute("height", "14");
-    frame.setAttribute("rx", "4"); frame.setAttribute("fill", "none");
-    frame.setAttribute("stroke", "#fff"); frame.setAttribute("stroke-width", "1.8");
-    var lens = document.createElementNS(ns, "circle");
-    lens.setAttribute("cx", "12"); lens.setAttribute("cy", "12");
-    lens.setAttribute("r", "3.2"); lens.setAttribute("fill", "none");
-    lens.setAttribute("stroke", "#fff"); lens.setAttribute("stroke-width", "1.8");
-    var dot = document.createElementNS(ns, "circle");
-    dot.setAttribute("cx", "16.7"); dot.setAttribute("cy", "7.4");
-    dot.setAttribute("r", "1"); dot.setAttribute("fill", "#fff");
-    svg.appendChild(frame); svg.appendChild(lens); svg.appendChild(dot);
-  } else {
-    var mark = document.createElementNS(ns, "path");
-    mark.setAttribute("fill", "#fff");
-    if (key === "x") mark.setAttribute("d", "M6.1 4.5h3.6l8.2 15h-3.6zM17.2 4.5h2.7l-9.7 15H7.5z");
-    if (key === "fb") mark.setAttribute("d", "M13.7 20v-7.1h2.4l.4-2.8h-2.8V8.3c0-.8.2-1.4 1.4-1.4h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.3 0-3.8 1.4-3.8 3.9v1.9H8.1v2.8h2.5V20z");
-    if (key === "tt") mark.setAttribute("d", "M15.1 4h3c.2 2 1.3 3.5 3 4v3.1a8 8 0 0 1-3-1v5.1c0 3.2-2.3 5.3-5.5 5.3-2.8 0-4.8-1.8-4.8-4.5 0-3.2 2.7-5.1 6-4.6v3.2c-1.8-.6-3 .1-3 1.4 0 .9.7 1.5 1.7 1.5 1.2 0 2-.8 2-2.4z");
-    svg.appendChild(mark);
-  }
-  return svg;
-}
 function chips(k) {
   $("chips").textContent = "";
   for (var i in P) {
@@ -63,8 +30,13 @@ function chips(k) {
     s.className = "chip" + (i === k ? " on" : "");
     var icon = document.createElement("span");
     icon.className = "chip-icon";
-    icon.style.color = P[i].c;
-    icon.appendChild(platformIcon(i));
+    icon.style.backgroundColor = P[i].c;
+    var image = document.createElement("img");
+    image.src = P[i].logo;
+    image.alt = "";
+    image.width = 15;
+    image.height = 15;
+    icon.appendChild(image);
     s.appendChild(icon);
     s.appendChild(document.createTextNode(P[i].n));
     $("chips").appendChild(s);
@@ -107,8 +79,9 @@ function opts() {
     $("q").appendChild(o);
   });
 }
-function api(p) {
-  return fetch(API + p).catch(function () {
+function api(p, options) {
+  return fetch(API + p, options).catch(function (e) {
+    if (e.name === "AbortError") throw e;
     throw new Error("API injoignable. Vérifie que uvicorn tourne sur " + API);
   });
 }
@@ -197,14 +170,23 @@ function setF(f) {
   $("fa").className = f === "a" ? "on" : "";
   opts();
 }
+function cancelDownload() {
+  if (busy && downloadController) downloadController.abort();
+}
 function dl() {
   if (busy || !cur) return;
   busy = true;
-  $("dl").disabled = true;
+  downloadController = new AbortController();
+  $("dl").disabled = false;
+  $("dl").textContent = "Annuler";
+  $("dl").setAttribute("aria-label", "Annuler le téléchargement");
+  $("dl").classList.add("cancel-download");
   $("done").hidden = true;
   err("");
   $("bar").hidden = false;
-  $("fill").style.width = "5%";
+  $("fill").style.width = "0%";
+  $("progress-percent").textContent = "0%";
+  $("bar").setAttribute("aria-valuenow", "0");
   var q = $("q").value,
     f = fmt === "v" ? "mp4" : "mp3",
     name = "video." + f;
@@ -215,6 +197,7 @@ function dl() {
       f +
       "&quality=" +
       encodeURIComponent(q),
+    { signal: downloadController.signal },
   )
     .then(function (r) {
       if (!r.ok) return fail(r);
@@ -235,7 +218,14 @@ function dl() {
           if (x.done) return new Blob(parts);
           parts.push(x.value);
           got += x.value.length;
-          if (tot) $("fill").style.width = Math.max(5, (got / tot) * 100) + "%";
+          if (tot) {
+            var percent = Math.min(99, Math.floor((got / tot) * 100));
+            $("fill").style.width = percent + "%";
+            $("progress-percent").textContent = percent + "%";
+            $("bar").setAttribute("aria-valuenow", String(percent));
+          } else {
+            $("progress-percent").textContent = "…";
+          }
           return pump();
         });
       }
@@ -243,6 +233,8 @@ function dl() {
     })
     .then(function (b) {
       $("fill").style.width = "100%";
+      $("progress-percent").textContent = "100%";
+      $("bar").setAttribute("aria-valuenow", "100");
       var a = document.createElement("a"),
         url = URL.createObjectURL(b);
       a.href = url;
@@ -266,12 +258,22 @@ function dl() {
       render();
     })
     .catch(function (e) {
-      err(e.message);
+      if (e.name === "AbortError") {
+        err("");
+        $("done").textContent = "Téléchargement annulé.";
+        $("done").hidden = false;
+      } else {
+        err(e.message);
+      }
       $("bar").hidden = true;
     })
     .then(function () {
       busy = false;
+      downloadController = null;
       $("dl").disabled = false;
+      $("dl").textContent = "Télécharger";
+      $("dl").setAttribute("aria-label", "Télécharger");
+      $("dl").classList.remove("cancel-download");
     });
 }
 function render() {
@@ -314,7 +316,10 @@ $("fv").onclick = function () {
 $("fa").onclick = function () {
   setF("a");
 };
-$("dl").onclick = dl;
+$("dl").onclick = function () {
+  if (busy) cancelDownload();
+  else dl();
+};
 $("url").addEventListener("keydown", function (e) {
   if (e.key === "Enter") analyse();
 });

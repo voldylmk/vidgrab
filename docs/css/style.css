@@ -498,3 +498,14 @@ main{max-width:760px;padding:26px 20px 52px}
 #hist::-webkit-scrollbar{width:7px}
 #hist::-webkit-scrollbar-track{background:transparent}
 #hist::-webkit-scrollbar-thumb{background:var(--bd);border-radius:999px}
+
+
+/* Logos de marque officiels, présentés à dimensions fixes. */
+.chip-icon{width:15px;height:15px;border-radius:4px;overflow:hidden}
+.chip-icon img{display:block;width:100%;height:100%;object-fit:contain}
+/* Pourcentage intégré à l'extrémité droite de la barre. */
+#res .bar{position:relative;display:flex;align-items:center;height:22px;padding:0 6px;overflow:hidden;border-radius:999px;background:var(--bd)}
+#res .bar i{position:absolute;inset:0 auto 0 0;height:100%;width:0;border-radius:inherit;background:var(--ac);transition:width .15s ease}
+#progress-percent{position:relative;z-index:1;margin-left:auto;padding:0 2px;color:var(--tx);font-size:11px;font-weight:700;line-height:1}
+#dl.cancel-download{background:var(--er);border-color:var(--er);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--er) 70%,#000 30%)}
+#dl.cancel-download:hover{background:color-mix(in srgb,var(--er) 85%,#fff);border-color:color-mix(in srgb,var(--er) 85%,#fff);color:#fff}
