@@ -261,11 +261,11 @@ function dl() {
     .then(function (b) {
       $("fill").style.width = "100%";
       $("progress-percent").textContent = "100%";
-      $("progress-size").textContent = formatMB(b.size) + " / " + formatMB(tot || b.size);
+      $("progress-size").textContent = formatMB(b.size) + " / " + formatMB(b.size);
       $("bar").setAttribute("aria-valuenow", "100");
       $("bar").setAttribute(
         "aria-valuetext",
-        "100 pour cent, " + formatMB(b.size) + " reçus sur " + formatMB(tot || b.size),
+        "100 pour cent, " + formatMB(b.size) + " reçus sur " + formatMB(b.size),
       );
       var a = document.createElement("a"),
         url = URL.createObjectURL(b);
