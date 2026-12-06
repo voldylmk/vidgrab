@@ -58,6 +58,12 @@ function fmtDur(d) {
   d = d || 0;
   return Math.floor(d / 60) + ":" + ("0" + (d % 60)).slice(-2);
 }
+function formatMB(bytes) {
+  return (bytes / 1048576).toLocaleString("fr-FR", {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }) + " Mo";
+}
 function opts() {
   var l;
   if (fmt === "v") {
@@ -186,7 +192,9 @@ function dl() {
   $("bar").hidden = false;
   $("fill").style.width = "0%";
   $("progress-percent").textContent = "0%";
+  $("progress-size").textContent = "Préparation…";
   $("bar").setAttribute("aria-valuenow", "0");
+  $("bar").setAttribute("aria-valuetext", "Préparation du fichier");
   var q = $("q").value,
     f = fmt === "v" ? "mp4" : "mp3",
     name = "video." + f;
@@ -213,6 +221,15 @@ function dl() {
         got = 0,
         parts = [],
         rd = r.body.getReader();
+      $("progress-size").textContent = tot
+        ? formatMB(0) + " / " + formatMB(tot)
+        : formatMB(0) + " / taille inconnue";
+      $("bar").setAttribute(
+        "aria-valuetext",
+        tot
+          ? "0 pour cent, " + formatMB(0) + " reçus sur " + formatMB(tot)
+          : formatMB(0) + " reçus, taille totale inconnue",
+      );
       function pump() {
         return rd.read().then(function (x) {
           if (x.done) return new Blob(parts);
@@ -222,9 +239,19 @@ function dl() {
             var percent = Math.min(99, Math.floor((got / tot) * 100));
             $("fill").style.width = percent + "%";
             $("progress-percent").textContent = percent + "%";
+            $("progress-size").textContent = formatMB(got) + " / " + formatMB(tot);
             $("bar").setAttribute("aria-valuenow", String(percent));
+            $("bar").setAttribute(
+              "aria-valuetext",
+              percent + " pour cent, " + formatMB(got) + " reçus sur " + formatMB(tot),
+            );
           } else {
             $("progress-percent").textContent = "…";
+            $("progress-size").textContent = formatMB(got) + " / taille inconnue";
+            $("bar").setAttribute(
+              "aria-valuetext",
+              formatMB(got) + " reçus, taille totale inconnue",
+            );
           }
           return pump();
         });
@@ -234,7 +261,12 @@ function dl() {
     .then(function (b) {
       $("fill").style.width = "100%";
       $("progress-percent").textContent = "100%";
+      $("progress-size").textContent = formatMB(b.size) + " / " + formatMB(tot || b.size);
       $("bar").setAttribute("aria-valuenow", "100");
+      $("bar").setAttribute(
+        "aria-valuetext",
+        "100 pour cent, " + formatMB(b.size) + " reçus sur " + formatMB(tot || b.size),
+      );
       var a = document.createElement("a"),
         url = URL.createObjectURL(b);
       a.href = url;
