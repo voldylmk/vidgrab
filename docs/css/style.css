@@ -516,3 +516,9 @@ main{max-width:760px;padding:26px 20px 52px}
 #res .bar i{z-index:0}
 #progress-size{position:absolute;z-index:2;left:50%;transform:translateX(-50%);max-width:calc(100% - 56px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:0 1px 4px rgba(0,0,0,.12);color:var(--tx);font-size:clamp(9px,2.7vw,11px);font-weight:700;line-height:1.2;text-align:center;backdrop-filter:blur(4px)}
 #progress-percent{z-index:3}
+
+
+/* V2.3 : libellé sans pastille, avec contraste coordonné au thème. */
+#progress-size{background:transparent;box-shadow:none;padding:0;backdrop-filter:none}
+:root[data-theme="dark"] #progress-size,
+:root[data-theme="dark"] #progress-percent{color:var(--ac2)}
