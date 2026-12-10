@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -83,5 +83,7 @@
       <p class="legal">Télécharge uniquement les contenus que tu as le droit d’enregistrer et respecte les droits des créateurs.</p>
       <footer class="sign">VidGrab by <strong>VLM</strong></footer>
     </main>
+    <script src="js/analytics-init.js" defer></script>
+    <script src="/_vercel/insights/script.js" defer></script>
   </body>
 </html>
