@@ -285,7 +285,6 @@ function dl() {
         q: q,
         s: (b.size / 1048576).toFixed(1),
       });
-      hist = hist.slice(0, 20);
       save();
       render();
     })
@@ -310,6 +309,10 @@ function dl() {
 }
 function render() {
   var h = $("hist");
+  var count = hist.length;
+  $("hist-count").textContent =
+    count + (count === 1 ? " téléchargement" : " téléchargements");
+  $("clr").hidden = count === 0;
   if (!hist.length) {
     h.innerHTML = '<div class="mu">Aucun téléchargement pour l’instant.</div>';
     return;
