@@ -535,7 +535,7 @@ main{max-width:760px;padding:26px 20px 52px}
 .history-chevron{width:18px;height:18px;flex:0 0 auto;color:var(--mu);transition:transform .2s ease}
 .history-card[open] .history-chevron{transform:rotate(180deg)}
 .history-content{padding:0 18px 18px;animation:history-reveal .18s ease-out}
-.history-actions{display:flex;justify-content:flex-end;margin-bottom:8px}
+.history-actions{display:flex;justify-content:flex-end;margin-top:8px;margin-bottom:0}
 .history-actions .lk{min-height:32px}
 @keyframes history-reveal{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){
