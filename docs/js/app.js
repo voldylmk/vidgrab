@@ -1,9 +1,9 @@
 // Interface VidGrab : analyse du lien, téléchargement, historique.
 var P = {
-  x: { n: "X (Twitter)", re: /(^|\.)(twitter\.com|x\.com)$/, c: "#111", logo: "assets/platform-x.svg" },
-  ig: { n: "Instagram", re: /(^|\.)instagram\.com$/, c: "#c13584", logo: "assets/platform-instagram.svg" },
-  fb: { n: "Facebook", re: /(^|\.)(facebook\.com|fb\.watch)$/, c: "#1877f2", logo: "assets/platform-facebook.svg" },
-  tt: { n: "TikTok", re: /(^|\.)tiktok\.com$/, c: "#0f9d9a", logo: "assets/platform-tiktok.svg" },
+  x: { n: "X (Twitter)", re: /(^|\.)(twitter\.com|x\.com)$/, c: "#111", logo: "assets/platform-x.png" },
+  ig: { n: "Instagram", re: /(^|\.)instagram\.com$/, c: "#c13584", logo: "assets/platform-instagram.png" },
+  fb: { n: "Facebook", re: /(^|\.)(facebook\.com|fb\.watch)$/, c: "#1877f2", logo: "assets/platform-facebook.png" },
+  tt: { n: "TikTok", re: /(^|\.)tiktok\.com$/, c: "#0f9d9a", logo: "assets/platform-tiktok.png" },
 };
 var A = ["320 kbps", "192 kbps", "128 kbps"];
 var $ = function (i) {
@@ -29,8 +29,7 @@ function chips(k) {
     var s = document.createElement("span");
     s.className = "chip" + (i === k ? " on" : "");
     var icon = document.createElement("span");
-    icon.className = "chip-icon";
-    icon.style.backgroundColor = P[i].c;
+    icon.className = "chip-icon chip-icon-" + i;
     var image = document.createElement("img");
     image.src = P[i].logo;
     image.alt = "";

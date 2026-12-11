@@ -548,3 +548,12 @@ main{max-width:760px;padding:26px 20px 52px}
  .history-summary,.history-chevron{transition:none}
  .history-content{animation:none}
 }
+
+
+/* Icônes de marque PNG : image nette, dimensions identiques aux puces existantes. */
+.chip-icon{background:transparent}
+.chip-icon img{object-fit:contain;border-radius:0}
+.chip-icon-x,.chip-icon-tt{background:#101014;border-radius:4px}
+.chip-icon-x img,.chip-icon-ig img,.chip-icon-tt img{filter:brightness(0) invert(1)}
+.chip-icon-ig{background:linear-gradient(135deg,#833ab4 0%,#fd1d1d 52%,#fcb045 100%);border-radius:4px}
+.chip-icon-fb img{filter:brightness(0) saturate(100%) invert(34%) sepia(96%) saturate(1751%) hue-rotate(202deg) brightness(101%) contrast(102%)}
