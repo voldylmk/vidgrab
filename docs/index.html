@@ -98,19 +98,30 @@
         <div class="ok" id="done" hidden></div>
       </section>
 
-      <section class="card">
-        <h2>Historique <button class="lk" id="clr">Tout effacer</button></h2>
-        <div id="hist">
-          <div class="mu">Aucun téléchargement pour l’instant.</div>
+      <details class="card history-card" id="history-details">
+        <summary class="history-summary">
+          <span class="history-heading">Historique</span>
+          <span class="history-count" id="hist-count" aria-live="polite">0 téléchargement</span>
+          <svg class="history-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </summary>
+        <div class="history-content">
+          <div class="history-actions">
+            <button class="lk" id="clr">Tout effacer</button>
+          </div>
+          <div id="hist">
+            <div class="mu">Aucun téléchargement pour l’instant.</div>
+          </div>
         </div>
-      </section>
+      </details>
 
       <p class="legal">
         Télécharge uniquement des contenus dont tu as le droit de conserver une
         copie. Respecte les droits des créateurs et les conditions des
         plateformes.
       </p>
-      <footer class="sign">VidGrab by <strong>VLM</strong> · <a class="lk" href="guide.html">Guide d’utilisation</a><span class="app-version">Version 2.3</span></footer>
+      <footer class="sign">VidGrab by <strong>VLM</strong> · <a class="lk" href="guide.html">Guide d’utilisation</a><span class="app-version">Version 2.4</span></footer>
     </main>
     <script src="js/analytics-init.js" defer></script>
     <script src="/_vercel/insights/script.js" defer></script>
