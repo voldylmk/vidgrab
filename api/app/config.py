@@ -5,6 +5,7 @@ import os
 from dataclasses import dataclass
 
 DEV_ORIGINS = "http://localhost:8000,http://127.0.0.1:8000"
+VERCEL_ORIGIN = "https://vidgrab-byvlm.vercel.app"
 
 
 def _int(name: str, default: int) -> int:
@@ -36,7 +37,10 @@ class Settings:
     def from_env(cls) -> "Settings":
         raw = os.getenv("ALLOWED_ORIGINS", DEV_ORIGINS)
         # Le joker "*" est volontairement ignoré : il faut lister les origines.
-        origins = tuple(o.strip().rstrip("/") for o in raw.split(",") if o.strip() and o.strip() != "*")
+        configured = (o.strip().rstrip("/") for o in raw.split(",") if o.strip() and o.strip() != "*")
+        # Toujours autoriser le frontend de production, même si Render conserve
+        # une ancienne valeur ALLOWED_ORIGINS (par exemple GitHub Pages).
+        origins = tuple(dict.fromkeys((*configured, VERCEL_ORIGIN)))
         return cls(
             allowed_origins=origins,
             max_duration=_int("MAX_DURATION", cls.max_duration),
