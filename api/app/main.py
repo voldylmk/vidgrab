@@ -16,12 +16,13 @@ from starlette.background import BackgroundTask
 from .config import Settings
 from .downloader import download_media, fetch_info, safe_name
 from .errors import ApiError
+from .reports import submit_report
 from .security import RateLimiter, client_ip, parse_quality, prepare_url
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("vidgrab")
 
-API_PATHS = {"/health", "/info", "/download"}
+API_PATHS = {"/health", "/info", "/download", "/report"}
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -36,6 +37,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # --- Protections ---------------------------------------------------------
     info_limiter = RateLimiter(cfg.rate_info_per_min, 60)
     download_limiter = RateLimiter(cfg.rate_download_per_min, 60)
+    report_limiter = RateLimiter(3, 600)
+    report_global_limiter = RateLimiter(20, 3600)
     global_limiter = RateLimiter(cfg.global_downloads_per_hour, 3600)
     slots = threading.BoundedSemaphore(cfg.max_concurrent)
 
@@ -70,7 +73,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(cfg.allowed_origins),
-        allow_methods=["GET"],
+        allow_methods=["GET", "POST"],
         allow_headers=[],
         expose_headers=["Content-Disposition", "Content-Length"],
     )
@@ -90,6 +93,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return JSONResponse({"detail": "Erreur interne du serveur."}, status_code=500)
 
     # --- Routes -----------------------------------------------------------------
+    @app.post("/report", status_code=202, dependencies=[Depends(throttle(report_limiter))])
+    async def report(request: Request):
+        if not report_global_limiter.allow("global"):
+            raise ApiError(429, "Trop de signalements pour le moment. Réessaie plus tard.")
+        return await submit_report(request)
+
     @app.get("/health")
     def health():
         return {"ok": True}
