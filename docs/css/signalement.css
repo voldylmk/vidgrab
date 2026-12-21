@@ -1,0 +1,12 @@
+.report-form { display: grid; gap: .65rem; }
+.report-form label { font-weight: 700; }
+.report-form textarea, .report-form select, .report-form input {
+  width: 100%; max-width: 100%; padding: .75rem; border: 1px solid currentColor;
+  color: inherit; background: transparent; border-radius: .65rem; font: inherit;
+}
+.report-form select { color-scheme: light dark; }
+.report-form textarea { resize: vertical; }
+.report-form small { line-height: 1.45; }
+.report-form button { min-height: 44px; margin-top: .5rem; }
+.report-form :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+#report-status:empty { display: none; }

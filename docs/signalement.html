@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000 https://vidgrab-api-t9o7.onrender.com; base-uri 'none'; form-action 'none'">
+  <title>Signaler un problème – VidGrab</title>
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/signalement.css">
+  <script src="js/config.js" defer></script>
+  <script src="js/signalement.js" defer></script>
+</head>
+<body>
+  <main>
+    <p><a class="lk" href="index.html">← Retour à VidGrab</a></p>
+    <header class="brand">
+      <img src="assets/logo-64.png" width="64" height="64" alt="">
+      <div><h1>Signaler un <span class="accent">problème</span></h1><p class="sub">Aide-nous à comprendre ce qui n’a pas fonctionné.</p></div>
+    </header>
+    <section class="card">
+      <form id="report-form" class="report-form">
+        <label for="report-type">Type de problème</label>
+        <select name="category" id="report-type" required>
+          <option value="">Choisir un type</option>
+          <option value="page">Page qui ne charge pas</option>
+          <option value="download">Téléchargement échoué</option>
+          <option value="analysis">Analyse du lien échouée</option>
+          <option value="other">Autre problème</option>
+        </select>
+        <label for="report-message">Que s’est-il passé ?</label>
+        <textarea name="message" id="report-message" rows="5" minlength="10" maxlength="2000" required aria-describedby="report-help" placeholder="Exemple : sur Safari, le téléchargement s’arrête à 50 %."></textarea>
+        <small id="report-help">10 à 2 000 caractères. N’inclus pas de mot de passe ni de lien privé.</small>
+        <label for="report-contact">Ton adresse e-mail (facultatif)</label>
+        <input name="contact" id="report-contact" type="email" maxlength="254" autocomplete="email" aria-describedby="report-privacy">
+        <small id="report-privacy">Ton message est transmis à l’équipe VidGrab par e-mail via Web3Forms. Ton adresse sert uniquement à te recontacter. Aucun lien de téléchargement n’est joint automatiquement.</small>
+        <button id="report-submit" type="submit" disabled>Signaler</button>
+        <p id="report-status" role="status" aria-live="polite"></p>
+        <noscript>Active JavaScript pour utiliser le formulaire.</noscript>
+      </form>
+    </section>
+    <footer class="sign">VidGrab by <strong>VLM</strong></footer>
+  </main>
+</body>
+</html>

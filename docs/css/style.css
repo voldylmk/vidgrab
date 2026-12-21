@@ -557,3 +557,29 @@ main{max-width:760px;padding:26px 20px 52px}
 .chip-icon-x img,.chip-icon-ig img,.chip-icon-tt img{filter:brightness(0) invert(1)}
 .chip-icon-ig{background:linear-gradient(135deg,#833ab4 0%,#fd1d1d 52%,#fcb045 100%);border-radius:4px}
 .chip-icon-fb img{filter:brightness(0) saturate(100%) invert(34%) sepia(96%) saturate(1751%) hue-rotate(202deg) brightness(101%) contrast(102%)}
+
+/* Signalements : reprend les accents clair et sombre de VidGrab. */
+#report-submit, #report-error > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .65rem 1rem;
+  border: 2px solid var(--ac);
+  border-radius: .8rem;
+  background: var(--ac);
+  color: var(--ac2);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+#report-submit:not(:disabled):hover, #report-error > a:hover {
+  background: color-mix(in srgb, var(--ac) 88%, var(--ac2));
+}
+#report-submit:focus-visible, #report-error > a:focus-visible {
+  outline: 2px solid var(--tx);
+  outline-offset: 3px;
+}
+#report-submit:disabled { opacity: .55; cursor: not-allowed; }

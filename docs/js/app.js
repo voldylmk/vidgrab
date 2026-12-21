@@ -44,9 +44,13 @@ function chips(k) {
 function lbl() {
   return $("auto").checked ? "Télécharger" : "Analyser le lien";
 }
-function err(t) {
+function err(t, reportCategory) {
   $("msg").textContent = t;
   $("msg").hidden = !t;
+  $("report-error").hidden = !t || !reportCategory;
+  if (reportCategory) {
+    $("report-error").firstElementChild.href = "signalement.html?type=" + reportCategory;
+  }
 }
 function syncInputActions() {
   var hasValue = $("url").value.trim().length > 0;
@@ -159,7 +163,7 @@ function analyse() {
       if ($("auto").checked) dl();
     })
     .catch(function (e) {
-      err(e.message);
+      err(e.message, "analysis");
     })
     .then(function () {
       clearTimeout(wk);
@@ -293,7 +297,7 @@ function dl() {
         $("done").textContent = "Téléchargement annulé.";
         $("done").hidden = false;
       } else {
-        err(e.message);
+        err(e.message, "download");
       }
       $("bar").hidden = true;
     })

@@ -60,3 +60,27 @@ python -m pytest
 - Interface : CSP stricte, aucun script ni style en ligne, données affichées via `textContent`.
 
 Télécharge uniquement des contenus dont tu as le droit de conserver une copie.
+
+## VidGrab 2.5 : signalements
+
+Le formulaire est accessible à la page signalement.html, depuis le pied de page,
+le guide et les erreurs d’analyse/de téléchargement. Il ne joint ni URL de vidéo,
+ni historique, ni diagnostic automatique. Pour une page inaccessible, le lien direct
+est utile tant que l’hébergement du formulaire et l’API sont joignables.
+
+Le relais e-mail reste désactivé tant que REPORT_WEB3FORMS_KEY n’est pas
+configurée sur le serveur de l’API. Crée et vérifie un formulaire Web3Forms
+lié à la boîte de réception de l’équipe. Configure sa clé côté Render, pas
+dans GitHub ou dans le code livré au navigateur. Le destinataire est
+déterminé par le formulaire vérifié chez Web3Forms.
+
+Le serveur applique une limite par adresse IP et une limite horaire globale,
+en mémoire et par instance. En production, vérifier les origines CORS du site
+et la configuration du proxy de confiance avant d’activer le relais. Un statut
+HTTP 202 confirme l’acceptation de l’envoi par le prestataire, pas la réception
+dans la boîte. Les tests automatisés simulent le prestataire et n’envoient aucun mail.
+
+Les notifications commencent par « VidGrab Signalement », suivi du type de problème
+et d’une référence unique. Le corps indique l’heure de réception serveur à Kinshasa,
+la référence, le contact facultatif et la description. Le préfixe est indépendant
+de la version de VidGrab : il peut servir de filtre Gmail.
