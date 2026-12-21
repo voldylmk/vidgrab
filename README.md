@@ -70,15 +70,18 @@ est utile tant que l’hébergement du formulaire et l’API sont joignables.
 
 Le relais e-mail reste désactivé tant que REPORT_WEB3FORMS_KEY n’est pas
 configurée sur le serveur de l’API. Crée et vérifie un formulaire Web3Forms
-lié à la boîte de réception de l’équipe. Configure sa clé côté Render, pas
-dans GitHub ou dans le code livré au navigateur. Le destinataire est
-déterminé par le formulaire vérifié chez Web3Forms.
+lié à la boîte de réception de l’équipe. Configure l’identifiant public de formulaire
+côté Render, sans le commiter sur GitHub. L’API prépare et valide l’enveloppe ;
+la page la transmet directement à Web3Forms selon son mode d’intégration prévu.
+L’identifiant de formulaire n’est pas un secret. Le destinataire n’est pas fourni
+au navigateur : il est configuré chez Web3Forms.
 
 Le serveur applique une limite par adresse IP et une limite horaire globale,
 en mémoire et par instance. En production, vérifier les origines CORS du site
 et la configuration du proxy de confiance avant d’activer le relais. Un statut
-HTTP 202 confirme l’acceptation de l’envoi par le prestataire, pas la réception
-dans la boîte. Les tests automatisés simulent le prestataire et n’envoient aucun mail.
+succès n’est affiché qu’après confirmation par Web3Forms, sans garantie de
+réception dans la boîte. Les limites VidGrab s’appliquent à la préparation ;
+Web3Forms applique ses propres protections aux appels directs. Les tests automatisés simulent le prestataire et n’envoient aucun mail.
 
 Les notifications commencent par « VidGrab Signalement », suivi du type de problème
 et d’une référence unique. Le corps indique l’heure de réception serveur à Kinshasa,

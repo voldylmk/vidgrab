@@ -11,6 +11,7 @@ reportForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (reportSubmit.disabled || !reportForm.reportValidity()) return;
   const fields = new FormData(reportForm);
+  if (fields.has("botcheck")) return;
   const message = fields.get("message").trim();
   if (message.length < 10) {
     reportStatus.textContent = "Décris le problème en au moins 10 caractères.";
@@ -22,22 +23,38 @@ reportForm.addEventListener("submit", async (event) => {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 45000);
   try {
-    const response = await fetch(API + "/report", {
+    const prepared = await fetch(API + "/report/prepare", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({category: fields.get("category"), message, contact: fields.get("contact").trim()}),
       signal: controller.signal
     });
-    if (response.status === 202 && (await response.json()).ok === true) {
+    if (prepared.status === 429) {
+      reportStatus.textContent = "Trop de signalements. Réessaie plus tard.";
+      return;
+    }
+    if (!prepared.ok) {
+      reportStatus.textContent = "Envoi indisponible pour le moment. Ton texte reste dans le formulaire.";
+      return;
+    }
+    const {form} = await prepared.json();
+    if (!form || typeof form.access_key !== "string") throw new Error("Formulaire indisponible");
+    const sent = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: {"Accept": "application/json", "Content-Type": "application/json"},
+      body: JSON.stringify(form),
+      signal: controller.signal
+    });
+    if (sent.ok && (await sent.json()).success === true) {
       reportForm.reset();
-      reportStatus.textContent = "Merci, ton signalement a été transmis pour envoi.";
+      reportStatus.textContent = "Merci, ton signalement a été transmis.";
     } else {
-      reportStatus.textContent = response.status === 429
+      reportStatus.textContent = sent.status === 429
         ? "Trop de signalements. Réessaie plus tard."
-        : "Envoi non confirmé. Ton texte est conservé : tu peux réessayer.";
+        : "Le service de réception n’a pas confirmé l’envoi. Ton texte reste dans le formulaire.";
     }
   } catch {
-    reportStatus.textContent = "Envoi non confirmé. Ton texte est conservé : vérifie ta connexion et réessaie.";
+    reportStatus.textContent = "Envoi non confirmé. Ton texte reste dans le formulaire.";
   } finally {
     clearTimeout(timeout);
     reportSubmit.disabled = false;

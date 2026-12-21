@@ -16,13 +16,13 @@ from starlette.background import BackgroundTask
 from .config import Settings
 from .downloader import download_media, fetch_info, safe_name
 from .errors import ApiError
-from .reports import submit_report
+from .reports import prepare_report, submit_report
 from .security import RateLimiter, client_ip, parse_quality, prepare_url
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("vidgrab")
 
-API_PATHS = {"/health", "/info", "/download", "/report"}
+API_PATHS = {"/health", "/info", "/download", "/report", "/report/prepare"}
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -98,6 +98,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not report_global_limiter.allow("global"):
             raise ApiError(429, "Trop de signalements pour le moment. Réessaie plus tard.")
         return await submit_report(request)
+
+    @app.post("/report/prepare", dependencies=[Depends(throttle(report_limiter))])
+    async def report_for_browser(request: Request):
+        if request.headers.get("origin") not in cfg.allowed_origins:
+            raise ApiError(403, "Origine non autorisée.")
+        if not report_global_limiter.allow("global"):
+            raise ApiError(429, "Trop de signalements pour le moment. Réessaie plus tard.")
+        return await prepare_report(request)
 
     @app.get("/health")
     def health():

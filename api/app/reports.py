@@ -22,14 +22,14 @@ MAX_BODY = 8192
 KINSHASA = timezone(timedelta(hours=1), "Kinshasa")
 
 
-def send_report(category: str, message: str, contact: str) -> None:
+def build_report_email(category: str, message: str, contact: str) -> dict[str, str]:
     key = os.getenv("REPORT_WEB3FORMS_KEY", "").strip()
     if not key:
         raise ApiError(503, "Les signalements sont temporairement indisponibles.")
     reference = f"VG-{uuid4().hex[:12].upper()}"
     received = datetime.now(KINSHASA).strftime("%d/%m/%Y à %H:%M")
     kind = TYPES[category]
-    email = {
+    return {
         "access_key": key,
         "from_name": "VidGrab",
         "subject": f"VidGrab Signalement | {kind} | {reference}",
@@ -42,6 +42,10 @@ def send_report(category: str, message: str, contact: str) -> None:
             f"Description de l’utilisateur :\n{message}"
         ),
     }
+
+
+def send_report(category: str, message: str, contact: str) -> None:
+    email = build_report_email(category, message, contact)
     req = MailRequest("https://api.web3forms.com/submit", method="POST",
                       data=json.dumps(email).encode(), headers={
                           "Accept": "application/json", "Content-Type": "application/json",
@@ -56,7 +60,7 @@ def send_report(category: str, message: str, contact: str) -> None:
         raise ApiError(502, "Envoi non confirmé. Réessaie dans un instant.")
 
 
-async def submit_report(request: Request) -> dict[str, bool]:
+async def read_report(request: Request) -> tuple[str, str, str]:
     if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "application/json":
         raise ApiError(415, "Format du signalement non pris en charge.")
     content = bytearray()
@@ -78,5 +82,17 @@ async def submit_report(request: Request) -> dict[str, bool]:
         raise ApiError(422, "Choisis un problème et saisis entre 10 et 2 000 caractères.")
     if contact and (len(contact) > 254 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", contact)):
         raise ApiError(422, "Vérifie l’adresse de contact.")
-    await run_in_threadpool(send_report, category, message, contact)
+    return category, message, contact
+
+
+async def submit_report(request: Request) -> dict[str, bool]:
+    await run_in_threadpool(send_report, *(await read_report(request)))
     return {"ok": True}
+
+
+async def prepare_report(request: Request) -> dict[str, dict[str, str]]:
+    # Web3Forms form IDs are public identifiers intended for browser submissions.
+    form = build_report_email(*(await read_report(request)))
+    if not re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", form["access_key"], re.IGNORECASE):
+        raise ApiError(503, "Les signalements sont temporairement indisponibles.")
+    return {"form": form}

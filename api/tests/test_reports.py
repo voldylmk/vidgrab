@@ -97,3 +97,27 @@ def test_report_email_template(monkeypatch):
         assert "Reçu le : 21/12/2026 à 10:30 (Kinshasa, UTC+1)" in email["message"]
         assert VALID["message"] in email["message"]
     assert first["subject"] != second["subject"]
+
+
+def test_browser_report_prepares_without_relay(monkeypatch):
+    public_form_id = "12345678-1234-4abc-8abc-123456789abc"
+    monkeypatch.setenv("REPORT_WEB3FORMS_KEY", public_form_id)
+    monkeypatch.setattr(reports, "urlopen", lambda *_: (_ for _ in ()).throw(AssertionError("unexpected send")))
+    c = client()
+    headers = {"Origin": ORIGIN}
+    assert c.options("/report/prepare", headers={**headers, "Access-Control-Request-Method": "POST",
+                                                 "Access-Control-Request-Headers": "content-type"}).status_code == 200
+    r = c.post("/report/prepare", json=VALID, headers=headers)
+    assert r.status_code == 200
+    assert r.headers["cache-control"] == "no-store"
+    assert r.headers["access-control-allow-origin"] == ORIGIN
+    form = r.json()["form"]
+    assert form["access_key"] == public_form_id
+    assert form["subject"].startswith("VidGrab Signalement | Téléchargement échoué | VG-")
+    assert VALID["contact"] in form["message"] and VALID["message"] in form["message"]
+    assert "to" not in form and "email" not in form
+    assert client().post("/report/prepare", json=VALID).status_code == 403
+    assert client().post("/report/prepare", json=VALID, headers={"Origin": "https://other.example"}).status_code == 403
+    assert client().post("/report/prepare", json={**VALID, "message": ""}, headers=headers).status_code == 422
+    monkeypatch.setenv("REPORT_WEB3FORMS_KEY", "not-a-public-form-id")
+    assert client().post("/report/prepare", json=VALID, headers=headers).status_code == 503
