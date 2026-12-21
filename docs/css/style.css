@@ -583,3 +583,9 @@ main{max-width:760px;padding:26px 20px 52px}
   outline-offset: 3px;
 }
 #report-submit:disabled { opacity: .55; cursor: not-allowed; }
+
+/* Preserve a dedicated line for support links on small screens. */
+@media (max-width: 600px) {
+  .footer-report { display: block; margin-top: 4px; }
+  .footer-report-separator { display: none; }
+}
