@@ -1,0 +1,34 @@
+{
+  "rewrites": [
+    {
+      "source": "/preview-api/health",
+      "has": [
+        {
+          "type": "host",
+          "value": "vidgrab-git-codex-vidgrab-v3-dypro.vercel.app"
+        }
+      ],
+      "destination": "https://vidgrab-api-t9o7.onrender.com/health"
+    },
+    {
+      "source": "/preview-api/info",
+      "has": [
+        {
+          "type": "host",
+          "value": "vidgrab-git-codex-vidgrab-v3-dypro.vercel.app"
+        }
+      ],
+      "destination": "https://vidgrab-api-t9o7.onrender.com/info"
+    },
+    {
+      "source": "/preview-api/download",
+      "has": [
+        {
+          "type": "host",
+          "value": "vidgrab-git-codex-vidgrab-v3-dypro.vercel.app"
+        }
+      ],
+      "destination": "https://vidgrab-api-t9o7.onrender.com/download"
+    }
+  ]
+}

@@ -119,7 +119,7 @@ function showPreview(data) {
 async function request(path, signal) {
   let response;
   try {
-    response = await fetch(API + path, { signal });
+    response = await fetch(MEDIA_API + path, { signal });
   } catch (e) {
     if (e.name === "AbortError") throw e;
     throw new Error("Le serveur est injoignable. Vérifie ta connexion et réessaie dans un instant.");
@@ -323,4 +323,4 @@ try {
 } catch {}
 refreshInput();
 renderHistory();
-if (!isLocal) fetch(API + "/health").catch(() => {});
+if (!isLocal) fetch(MEDIA_API + "/health").catch(() => {});
