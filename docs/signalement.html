@@ -2,49 +2,67 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000 https://vidgrab-api-t9o7.onrender.com https://api.web3forms.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000 https://vidgrab-api-t9o7.onrender.com https://api.web3forms.com; base-uri 'none'; form-action 'none'">
-  <link rel="icon" href="assets/favicon.ico?v=2.5-logo-32108afd" sizes="any" />
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=2.5-logo-32108afd" />
-    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2.5-logo-centre-32108afd" />
-    <title>Signaler un problème – VidGrab</title>
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0e12">
+  <title>Signaler un problème – VidGrab</title>
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta property="og:image" content="https://vidgrab-byvlm.vercel.app/assets/icon-512.png">
+  <meta property="og:image:alt" content="Le V vert citron de VidGrab">
+  <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <script src="js/theme.js"></script>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/signalement.css">
+</head>
+<body class="report">
+  <header class="topbar frame">
+    <a class="brand" href="index.html" aria-label="VidGrab, accueil">
+      <img src="assets/logo-128.png" width="48" height="48" alt="">VidGrab
+    </a>
+    <nav aria-label="Navigation principale">
+      <a class="nav-link" href="guide.html"><svg class="icon book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2.6-2-6-2.4-10-1v14c4-1.4 7.4-1 10 1 2.6-2 6-2.4 10-1V5c-4-1.4-7.4-1-10 1Zm0 0v14"/></svg><span>Guide<span class="long"> d’utilisation</span></span></a>
+      <button type="button" id="theme-toggle" aria-label="Changer de thème"><svg class="icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.15"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg><svg class="icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg></button>
+    </nav>
+  </header>
+
+  <main>
+    <a class="back" href="index.html"><svg class="icon arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Retour à VidGrab</a>
+    <div class="intro">
+      <h1>Signaler un <span class="accent">problème</span></h1>
+      <p>Aide-nous à comprendre ce qui n’a pas fonctionné.</p>
+    </div>
+    <form class="panel" id="report-form">
+      <label for="report-type">Type de problème</label>
+      <select name="category" id="report-type" required>
+        <option value="">Choisir un type</option>
+        <option value="page">Page qui ne charge pas</option>
+        <option value="download">Téléchargement échoué</option>
+        <option value="analysis">Analyse du lien échouée</option>
+        <option value="other">Autre problème</option>
+      </select>
+      <label for="report-message">Que s’est-il passé ?</label>
+      <textarea name="message" id="report-message" rows="4" minlength="10" maxlength="2000" required aria-describedby="report-help" placeholder="Sur Safari, le téléchargement s’arrête à 50 %…"></textarea>
+      <small id="report-help">10 à 2 000 caractères. Ne partage ni mot de passe ni lien privé.</small>
+      <label for="report-contact">Ton adresse e-mail <span>(facultatif)</span></label>
+      <input name="contact" id="report-contact" type="email" maxlength="254" autocomplete="email" aria-describedby="report-privacy">
+      <small id="report-privacy">Ton message est transmis par e-mail à l’équipe VidGrab via Web3Forms. Ton adresse sert uniquement à te recontacter. Aucun lien de téléchargement n’est joint automatiquement.</small>
+      <input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off">
+      <button class="primary" id="report-submit" type="submit" disabled><svg class="icon send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 3-7 18-4-7-7-4Zm-11 11L21 3"/></svg>Envoyer le signalement</button>
+      <p id="report-status" role="status" aria-live="polite"></p>
+      <noscript>Active JavaScript pour utiliser le formulaire.</noscript>
+    </form>
+  </main>
+
+  <footer class="frame">
+    <div>VidGrab by <strong>VLM</strong> <span class="version">v3.0</span></div>
+    <a href="index.html"><svg class="icon arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Retour à VidGrab</a>
+  </footer>
   <script src="js/config.js" defer></script>
   <script src="js/signalement.js" defer></script>
-</head>
-<body>
-  <main>
-    <p><a class="lk" href="index.html">← Retour à VidGrab</a></p>
-    <header class="brand">
-      <img src="assets/logo-64.png?v=2.5-logo-centre-32108afd" srcset="assets/logo-64.png?v=2.5-logo-centre-32108afd 1x, assets/logo-128.png?v=2.5-logo-centre-32108afd 2x" width="64" height="64" alt="">
-      <div><h1>Signaler un <span class="accent">problème</span></h1><p class="sub">Aide-nous à comprendre ce qui n’a pas fonctionné.</p></div>
-    </header>
-    <section class="card">
-      <form id="report-form" class="report-form">
-        <label for="report-type">Type de problème</label>
-        <select name="category" id="report-type" required>
-          <option value="">Choisir un type</option>
-          <option value="page">Page qui ne charge pas</option>
-          <option value="download">Téléchargement échoué</option>
-          <option value="analysis">Analyse du lien échouée</option>
-          <option value="other">Autre problème</option>
-        </select>
-        <label for="report-message">Que s’est-il passé ?</label>
-        <textarea name="message" id="report-message" rows="5" minlength="10" maxlength="2000" required aria-describedby="report-help" placeholder="Exemple : sur Safari, le téléchargement s’arrête à 50 %."></textarea>
-        <small id="report-help">10 à 2 000 caractères. N’inclus pas de mot de passe ni de lien privé.</small>
-        <label for="report-contact">Ton adresse e-mail (facultatif)</label>
-        <input name="contact" id="report-contact" type="email" maxlength="254" autocomplete="email" aria-describedby="report-privacy">
-        <small id="report-privacy">Ton message est transmis à l’équipe VidGrab par e-mail via Web3Forms. Ton adresse sert uniquement à te recontacter. Aucun lien de téléchargement n’est joint automatiquement.</small>
-        <input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off">
-        <button id="report-submit" type="submit" disabled>Signaler</button>
-        <p id="report-status" role="status" aria-live="polite"></p>
-        <noscript>Active JavaScript pour utiliser le formulaire.</noscript>
-      </form>
-    </section>
-    <footer class="sign">VidGrab by <strong>VLM</strong></footer>
-  </main>
 </body>
 </html>
