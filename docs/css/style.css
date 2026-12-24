@@ -16,7 +16,6 @@
   --button: #ebece4;
   --accent: #c4f04d;
   --highlight: #496510;
-  --brand-green: #427919;
   --lime-outline: 2px #3b5316;
   --ink: #10130a;
   --success: #25723f;
@@ -35,7 +34,6 @@
   --input: #101014;
   --button: #29292f;
   --highlight: var(--accent);
-  --brand-green: #8cda52;
   --lime-outline: 0 transparent;
   --success: #68d998;
   --danger: #ff928b;
@@ -102,10 +100,8 @@ button:disabled, select:disabled { opacity: .65; cursor: default; }
 .topbar, footer, nav { display: flex; align-items: center; justify-content: space-between; }
 .topbar { padding-block: 27px; }
 .brand { font-size: 27px; letter-spacing: -.055em; font-weight: 800; gap: 4px; }
-.brand-grab { color: var(--brand-green); transition: color .18s; }
-.brand:is(:hover, :focus-visible) .brand-grab { color: inherit; }
 /* Un fin contour maintient le contraste du vert citron sur fond clair. */
-.brand:is(:hover, :focus-visible), footer strong {
+.brand-grab, .brand:is(:hover, :focus-visible), footer strong {
   color: var(--accent);
   -webkit-text-stroke: var(--lime-outline);
   paint-order: stroke fill;
