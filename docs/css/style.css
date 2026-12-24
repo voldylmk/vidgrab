@@ -16,6 +16,8 @@
   --button: #ebece4;
   --accent: #c4f04d;
   --highlight: #496510;
+  --brand-green: #427919;
+  --lime-outline: 2px #3b5316;
   --ink: #10130a;
   --success: #25723f;
   --danger: #b32c29;
@@ -33,6 +35,8 @@
   --input: #101014;
   --button: #29292f;
   --highlight: var(--accent);
+  --brand-green: #8cda52;
+  --lime-outline: 0 transparent;
   --success: #68d998;
   --danger: #ff928b;
   --shadow: 0 20px 60px #0003, inset 0 1px #ffffff06;
@@ -98,6 +102,14 @@ button:disabled, select:disabled { opacity: .65; cursor: default; }
 .topbar, footer, nav { display: flex; align-items: center; justify-content: space-between; }
 .topbar { padding-block: 27px; }
 .brand { font-size: 27px; letter-spacing: -.055em; font-weight: 800; gap: 4px; }
+.brand-grab { color: var(--brand-green); transition: color .18s; }
+.brand:is(:hover, :focus-visible) .brand-grab { color: inherit; }
+/* Un fin contour maintient le contraste du vert citron sur fond clair. */
+.brand:is(:hover, :focus-visible), footer strong {
+  color: var(--accent);
+  -webkit-text-stroke: var(--lime-outline);
+  paint-order: stroke fill;
+}
 .brand img { width: 42px; height: 42px; border-radius: 12px; margin-right: 6px; }
 [data-theme="dark"] .brand img { mix-blend-mode: screen; transform: scale(1.16); margin-left: -6px; margin-right: 4px; }
 nav { gap: 24px; }
@@ -152,6 +164,10 @@ h1 { font-size: clamp(40px, 5.2vw, 72px); font-weight: 800; letter-spacing: -.05
   box-shadow: inset 0 0 0 1px #8888881c;
 }
 .input-box button .icon { width: 18px; }
+#paste:is(:hover, :focus-visible) { background: var(--accent); color: var(--ink); }
+@media (hover: none), (max-width: 640px) {
+  #paste { background: var(--accent); color: var(--ink); }
+}
 #clear { width: 46px; padding: 0; }
 .platforms { display: flex; align-items: center; gap: 21px; margin: 19px 4px 25px; }
 .platform {
@@ -293,7 +309,7 @@ summary::-webkit-details-marker { display: none; }
 #clr .icon, footer .icon { width: 16px; height: 16px; }
 .legal { margin: 24px auto 0; text-align: center; font-size: 13px; color: var(--muted); }
 footer { margin-top: auto; border-top: 1px solid var(--line); padding-block: 21px 25px; color: var(--muted); font-size: 13px; }
-footer strong { color: var(--text); }
+footer strong { font-weight: 800; letter-spacing: .04em; }
 .version { margin-left: 7px; font-size: 11px; font-weight: 700; background: var(--button); border-radius: 6px; padding: 2px 7px; }
 footer a { font-weight: 600; min-height: 36px; gap: 7px; }
 
