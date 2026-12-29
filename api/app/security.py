@@ -77,30 +77,57 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def _head_location(url: str) -> str | None:
-    request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "Mozilla/5.0"})
+def _facebook_share(url: str) -> bool:
+    parts = urlsplit(url)
+    return _platform_for(parts.hostname or "") == "Facebook" and parts.path.startswith("/share/")
+
+
+def _is_short_link(url: str) -> bool:
+    return urlsplit(url).hostname in SHORT_HOSTS or _facebook_share(url)
+
+
+def _redirect_location(url: str, method: str) -> str | None:
+    request = urllib.request.Request(url, method=method, headers={"User-Agent": "Mozilla/5.0"})
     try:
-        urllib.request.build_opener(_NoRedirect).open(request, timeout=5)
+        with urllib.request.build_opener(_NoRedirect).open(request, timeout=5):
+            return None  # Ne lit ni le corps de page ni la vidéo.
     except urllib.error.HTTPError as e:
-        return e.headers.get("Location")
+        try:
+            return e.headers.get("Location") if e.code in {301, 302, 303, 307, 308} else None
+        finally:
+            e.close()
     except OSError:
         return None
-    return None
+
+
+def _head_location(url: str) -> str | None:
+    location = _redirect_location(url, "HEAD")
+    if not location and (_facebook_share(url) or urlsplit(url).hostname == "fb.watch"):
+        # Certains liens de partage ne redirigent que sur GET.
+        location = _redirect_location(url, "GET")
+    return location
 
 
 def resolve_short_link(
     url: str, platform: str, locate: Callable[[str], str | None] = _head_location, max_hops: int = 3
 ) -> tuple[str, str]:
-    """Suit les liens raccourcis (fb.watch, vm.tiktok.com) en revalidant chaque étape."""
+    """Résout les liens de partage sans laisser l'extracteur suivre des URL arbitraires."""
+    facebook = platform == "Facebook"
     for _ in range(max_hops):
-        if urlsplit(url).hostname not in SHORT_HOSTS:
+        if not _is_short_link(url):
             return url, platform
         location = locate(url)
         if not location:
             break
         url, platform = validate_media_url(urljoin(url, location))
-    if urlsplit(url).hostname in SHORT_HOSTS:
-        raise ApiError(422, "Lien raccourci impossible à résoudre : colle le lien complet.")
+        if facebook:
+            if platform != "Facebook":
+                raise ApiError(422, "Le lien de partage ne redirige pas vers Facebook.")
+            path = urlsplit(url).path.rstrip("/")
+            if path in {"/login", "/login.php", "/checkpoint"} or path.startswith(("/login/", "/checkpoint/")):
+                raise ApiError(403, "Cette vidéo est privée ou demande une connexion.")
+    if _is_short_link(url):
+        raise ApiError(422, "Lien de partage impossible à ouvrir : colle le lien direct de la vidéo publique.")
     return url, platform
 
 
