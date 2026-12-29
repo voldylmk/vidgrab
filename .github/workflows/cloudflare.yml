@@ -1,0 +1,37 @@
+name: VidGrab sur Cloudflare Pages
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: pages-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Préparer et tester le site et son relais
+        run: |
+          node cloudflare/build.mjs
+          node cloudflare/test.mjs
+          git diff --exit-code -- docs
+      - name: Publier uniquement depuis main
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?Secret CLOUDFLARE_API_TOKEN manquant}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Secret CLOUDFLARE_ACCOUNT_ID manquant}"
+          npx --yes wrangler@4.177.0 pages deploy dist-pages --project-name vidgrab-byvlm --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true
+
