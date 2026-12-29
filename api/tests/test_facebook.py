@@ -89,3 +89,28 @@ def test_facebook_share_reads_get_location_when_head_does_not_redirect(monkeypat
     url = "https://www.facebook.com/share/r/Example/"
     assert security.prepare_url(url) == ("https://www.facebook.com/reel/123/", "Facebook")
     assert methods == ["HEAD", "GET"]
+
+
+@pytest.mark.parametrize("shared", [False, True])
+def test_reel_reaches_real_reel_extractor(monkeypatch, shared):
+    """Garde la sélection yt-dlp réelle : le test échoue si Reel n'est pas autorisé."""
+    from yt_dlp.extractor.facebook import FacebookIE
+
+    from app import main, security
+
+    def fake_facebook_extract(self, url):
+        assert url == "https://m.facebook.com/watch/?v=123&_rdr"
+        return {
+            "id": "123", "title": "Reel fixture", "duration": 3,
+            "formats": [{"format_id": "sd", "url": "https://example.com/media.mp4", "height": 540}],
+        }
+
+    monkeypatch.setattr(FacebookIE, "_real_extract", fake_facebook_extract)
+    monkeypatch.setattr(main, "prepare_url", lambda url: security.resolve_short_link(
+        *security.validate_media_url(url), locate=lambda _: "/reel/123/",
+    ))
+    url = "https://www.facebook.com/share/r/Example/" if shared else "https://www.facebook.com/reel/123/"
+    with TestClient(create_app(Settings())) as client:
+        result = client.get("/info", params={"url": url})
+    assert result.status_code == 200, result.text
+    assert result.json()["heights"] == [540]

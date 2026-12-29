@@ -22,7 +22,7 @@ TMP_PREFIX = "vidgrab_"
 TMP_MAX_AGE = 600  # secondes avant suppression d'un dossier temporaire oublié
 # Seuls ces extracteurs sont chargés : l'extracteur « générique » (qui suit
 # n'importe quelle URL) est donc désactivé.
-ALLOWED_EXTRACTORS = [r"(?i)^(twitter|instagram|facebook|tiktok)"]
+ALLOWED_EXTRACTORS = [r"(?i)^(twitter|instagram|facebook|facebook:reel|tiktok)"]
 
 
 @dataclass
