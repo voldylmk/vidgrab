@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import yt_dlp
+from yt_dlp.networking.impersonate import ImpersonateTarget
 
 from .config import Settings
 from .errors import ApiError, explain
@@ -49,7 +50,7 @@ def _options(cfg: Settings, url: str | None = None) -> dict:
     }
     host = (urlsplit(url).hostname or "").lower() if url else ""
     if host == "fb.watch" or host.endswith(".facebook.com") or host == "facebook.com":
-        options["impersonate"] = "chrome"
+        options["impersonate"] = ImpersonateTarget.from_str("chrome")
     return options
 
 

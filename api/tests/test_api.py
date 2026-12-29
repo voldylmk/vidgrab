@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import main as main_module
-from app.config import Settings
+from app.config import Settings, VERCEL_ORIGIN
 from app.downloader import MediaFile
 from app.errors import ApiError, explain
 from app.main import create_app
@@ -84,7 +84,7 @@ def test_blocks_unknown_origin_and_allows_known(fake_info):
 
 def test_wildcard_origin_is_ignored(monkeypatch):
     monkeypatch.setenv("ALLOWED_ORIGINS", "*, https://moi.github.io/")
-    assert Settings.from_env().allowed_origins == ("https://moi.github.io",)
+    assert Settings.from_env().allowed_origins == ("https://moi.github.io", VERCEL_ORIGIN)
 
 
 def test_rate_limit(fake_info):
