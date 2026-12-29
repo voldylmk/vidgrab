@@ -48,10 +48,14 @@ def _options(cfg: Settings, url: str | None = None) -> dict:
         "max_filesize": cfg.max_filesize_mb * 1024 * 1024,
         "allowed_extractors": ALLOWED_EXTRACTORS,
     }
-    host = (urlsplit(url).hostname or "").lower() if url else ""
-    if host == "fb.watch" or host.endswith(".facebook.com") or host == "facebook.com":
+    if _is_facebook_url(url):
         options["impersonate"] = ImpersonateTarget.from_str("chrome")
     return options
+
+
+def _is_facebook_url(url: str | None) -> bool:
+    host = (urlsplit(url).hostname or "").lower() if url else ""
+    return host in {"fb.watch", "facebook.com"} or host.endswith(".facebook.com")
 
 
 def _first_entry(data: dict | None) -> dict | None:
@@ -83,7 +87,7 @@ def fetch_info(cfg: Settings, url: str) -> dict:
         with yt_dlp.YoutubeDL(_options(cfg, url) | {"skip_download": True}) as ydl:
             data = _first_entry(ydl.extract_info(url, download=False))
     except yt_dlp.utils.YoutubeDLError as e:
-        raise explain(e) from e
+        raise explain(e, facebook=_is_facebook_url(url)) from e
     if not data:
         raise ApiError(404, "Vidéo introuvable ou supprimée.")
     if data.get("is_live"):
@@ -140,7 +144,7 @@ def download_media(cfg: Settings, url: str, fmt: str, quality: int) -> MediaFile
             raise ApiError(413, f"Fichier trop volumineux (max {cfg.max_filesize_mb} Mo).")
     except yt_dlp.utils.YoutubeDLError as e:
         shutil.rmtree(tmpdir, ignore_errors=True)
-        raise explain(e) from e
+        raise explain(e, facebook=_is_facebook_url(url)) from e
     except Exception:
         shutil.rmtree(tmpdir, ignore_errors=True)
         raise

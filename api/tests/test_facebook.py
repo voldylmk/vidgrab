@@ -114,3 +114,21 @@ def test_reel_reaches_real_reel_extractor(monkeypatch, shared):
         result = client.get("/info", params={"url": url})
     assert result.status_code == 200, result.text
     assert result.json()["heights"] == [540]
+
+
+@pytest.mark.parametrize("route", ["/info", "/download"])
+def test_facebook_login_requirement_does_not_imply_private_video(monkeypatch, route):
+    from app.errors import FACEBOOK_ACCESS_MESSAGE
+
+    def fake_extract(self, url, download):
+        raise yt_dlp.utils.DownloadError(
+            "ERROR: [facebook] 123: This video is only available for registered users. "
+            "Use --cookies-from-browser or --cookies for the authentication."
+        )
+
+    monkeypatch.setattr(yt_dlp.YoutubeDL, "extract_info", fake_extract)
+    with TestClient(create_app(Settings())) as client:
+        result = client.get(route, params={"url": URL})
+    assert result.status_code == 403
+    assert result.json()["detail"] == FACEBOOK_ACCESS_MESSAGE
+    assert "privée" not in result.json()["detail"]

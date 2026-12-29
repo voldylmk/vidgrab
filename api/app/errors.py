@@ -11,11 +11,17 @@ class ApiError(Exception):
         self.message = message
 
 
-def explain(err: Exception) -> ApiError:
+FACEBOOK_ACCESS_MESSAGE = (
+    "Facebook demande une connexion à VidGrab pour ce lien. "
+    "La vidéo peut quand même être visible dans ton navigateur."
+)
+
+
+def explain(err: Exception, *, facebook: bool = False) -> ApiError:
     """Traduit une erreur yt-dlp en ApiError lisible (sans détails internes)."""
     m = str(err).lower()
-    if any(k in m for k in ("private", "log in", "login", "sign in", "cookies", "authentication")):
-        return ApiError(403, "Cette vidéo est privée ou demande une connexion.")
+    if any(k in m for k in ("private", "log in", "login", "sign in", "cookies", "authentication", "registered users")):
+        return ApiError(403, FACEBOOK_ACCESS_MESSAGE if facebook else "Cette vidéo est privée ou demande une connexion.")
     if any(k in m for k in ("429", "too many requests", "rate-limit", "rate limit")):
         return ApiError(429, "La plateforme limite les requêtes. Réessaie dans quelques minutes.")
     if any(k in m for k in ("no video", "there is no video", "no media")):

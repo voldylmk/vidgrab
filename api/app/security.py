@@ -11,7 +11,7 @@ from collections import deque
 from typing import Callable
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
-from .errors import ApiError
+from .errors import ApiError, FACEBOOK_ACCESS_MESSAGE
 
 # --- Plateformes autorisées (liste blanche) --------------------------------
 PLATFORMS = {
@@ -125,7 +125,7 @@ def resolve_short_link(
                 raise ApiError(422, "Le lien de partage ne redirige pas vers Facebook.")
             path = urlsplit(url).path.rstrip("/")
             if path in {"/login", "/login.php", "/checkpoint"} or path.startswith(("/login/", "/checkpoint/")):
-                raise ApiError(403, "Cette vidéo est privée ou demande une connexion.")
+                raise ApiError(403, FACEBOOK_ACCESS_MESSAGE)
     if _is_short_link(url):
         raise ApiError(422, "Lien de partage impossible à ouvrir : colle le lien direct de la vidéo publique.")
     return url, platform
